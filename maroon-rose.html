@@ -173,6 +173,20 @@
     section{padding:52px 0}
     .offer{padding:44px 22px}
   }
+  /* Click feedback + quick view */
+  .card{cursor:pointer}
+  .card.pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:scale(1)}}
+  .qv{position:fixed;inset:0;background:rgba(20,6,10,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .qv.open{display:flex;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .qv-box{background:var(--card);color:var(--text);border-radius:22px;max-width:420px;width:100%;padding:28px;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:rise .25s ease}
+  @keyframes rise{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+  .qv-box h3{font-size:1.3rem;margin-bottom:8px}
+  .qv-box .price{display:block;margin-bottom:10px;font-size:1.2rem}
+  .qv-box p{color:var(--muted);margin-bottom:20px}
+  .qv-close{position:absolute;top:12px;right:14px;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--muted)}
+  .qv-buy{display:inline-block;background:linear-gradient(90deg,var(--rose-gold),#d9a39b);color:var(--maroon-950);padding:12px 24px;border-radius:999px;font-weight:700}
 </style>
 </head>
 <body>
@@ -264,6 +278,35 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qv-title">
+  <div class="qv-box">
+    <button class="qv-close" id="qv-close" aria-label="Close">&times;</button>
+    <h3 id="qv-title"></h3>
+    <span class="price" id="qv-price"></span>
+    <p id="qv-desc"></p>
+    <a class="qv-buy" id="qv-buy" href="#" target="_blank" rel="noopener">View on Amazon</a>
+  </div>
+</div>
+<script>
+(function(){
+  var qv=document.getElementById('qv');
+  function close(){qv.classList.remove('open');}
+  document.getElementById('qv-close').onclick=close;
+  qv.addEventListener('click',function(e){if(e.target===qv)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('a'))return;
+      card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+      document.getElementById('qv-title').textContent=card.querySelector('h3').textContent;
+      document.getElementById('qv-price').textContent=card.querySelector('.price').textContent;
+      document.getElementById('qv-desc').textContent=card.querySelector('.desc').textContent;
+      document.getElementById('qv-buy').href=card.querySelector('.buy').href;
+      setTimeout(function(){qv.classList.add('open');},120);
+    });
+  });
+})();
 </script>
 </body>
 </html>
